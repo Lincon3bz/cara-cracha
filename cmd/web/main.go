@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
 	"html/template"
 	"log"
@@ -10,8 +11,12 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Lincon3bz/cara-cracha/migrations"
+	"github.com/Lincon3bz/cara-cracha/templates"
 	"github.com/jackc/pgx/v5/pgxpool"
+	_ "github.com/jackc/pgx/v5/stdlib"
 	"github.com/joho/godotenv"
+	"github.com/pressly/goose/v3"
 )
 
 type Evento struct {
@@ -32,14 +37,9 @@ type paginaEventos struct {
 }
 
 var repo RepositorioEventos = &repositorioMemoria{}
+var tmplEventos = template.Must(template.ParseFS(templates.Arquivos, "eventos.html"))
 
 func mostrarEventos(w http.ResponseWriter, r *http.Request, status int, form formEvento) { //entrega o html da página /eventos
-	tmpl, err := template.ParseFiles("templates/eventos.html")
-	if err != nil {
-		http.Error(w, "Erro ao carregar a página", http.StatusInternalServerError)
-		return
-	}
-
 	eventos, err := repo.Listar(r.Context())
 	if err != nil {
 		http.Error(w, "Erro ao carregar eventos", http.StatusInternalServerError)
@@ -47,7 +47,7 @@ func mostrarEventos(w http.ResponseWriter, r *http.Request, status int, form for
 	}
 
 	w.WriteHeader(status)
-	err = tmpl.Execute(w, paginaEventos{Eventos: eventos, Form: form})
+	err = tmplEventos.Execute(w, paginaEventos{Eventos: eventos, Form: form})
 	if err != nil {
 		fmt.Println("erro ao montar a página:", err)
 	}
@@ -103,7 +103,7 @@ func main() {
 	_ = godotenv.Load()
 	url := os.Getenv("DATABASE_URL")
 	if url == "" {
-		log.Fatal("defina DATABASE_URL no arquivo .env")
+		log.Fatal("defina a variável de ambiente DATABASE_URL")
 	}
 
 	pool, err := pgxpool.New(context.Background(), url)
@@ -116,10 +116,34 @@ func main() {
 	if err != nil {
 		log.Fatal("não foi possível conectar DB: ", err)
 	}
+	err = rodarMigrations(url)
+	if err != nil {
+		log.Fatal("não foi possível rodar migrations: ", err)
+	}
 	repo = &repositorioPostgres{pool: pool}
 
-	fmt.Println("Servidor ligado! http://localhost:8080")
-	err = http.ListenAndServe(":8080", rotas())
+	porta := os.Getenv("PORT")
+	if porta == "" {
+		porta = "8080"
+	}
+	fmt.Println("Servidor ligado! http://localhost:" + porta)
+	err = http.ListenAndServe(":"+porta, rotas())
 	fmt.Println("Servidor parou:", err)
+
+}
+
+func rodarMigrations(url string) error {
+	db, err := sql.Open("pgx", url)
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+
+	goose.SetBaseFS(migrations.Arquivos)
+	err = goose.SetDialect("postgres")
+	if err != nil {
+		return err
+	}
+	return goose.Up(db, ".")
 
 }

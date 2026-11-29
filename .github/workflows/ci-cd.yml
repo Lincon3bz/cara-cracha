@@ -1,0 +1,33 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - uses: actions/setup-go@v7
+      with:
+        go-version-file: go.mod
+    - run: go vet ./...
+    - run: go test -race ./...
+
+  deploy:
+    needs: test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - uses: actions/deploy-on-vps@v2
+      with:
+        api-key: ${{ secrets.HOSTINGER_API_KEY }}
+        virtual-machine: ${{vars.HOSTINGER_VM_ID }}
+        project-name: cara-cracha
+        docker-compose-path: compose.yaml
+        environment-variables: |
+          POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD }}
