@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v7
-    - uses: actions/deploy-on-vps@v2
+    - uses: hostinger/deploy-on-vps@v2
       with:
         api-key: ${{ secrets.HOSTINGER_API_KEY }}
         virtual-machine: ${{vars.HOSTINGER_VM_ID }}
