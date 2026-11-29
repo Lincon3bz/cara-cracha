@@ -3,12 +3,15 @@ package main
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"html/template"
 	"log"
 	"net/http"
 	"os"
+	"os/signal"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/Lincon3bz/cara-cracha/migrations"
@@ -126,9 +129,31 @@ func main() {
 	if porta == "" {
 		porta = "8080"
 	}
+
 	fmt.Println("Servidor ligado! http://localhost:" + porta)
-	err = http.ListenAndServe(":"+porta, rotas())
-	fmt.Println("Servidor parou:", err)
+	srv := &http.Server{
+		Addr:    ":" + porta,
+		Handler: rotas(),
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	go func() {
+		log.Printf("servidor ouvindo em  %s", srv.Addr)
+		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			log.Fatalf("erro no servidor: %v", err)
+		}
+	}()
+	<-ctx.Done()
+	stop()
+	log.Println("sinal recebido, desligando...")
+
+	ctxDesligar, cancelar := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancelar()
+	if err := srv.Shutdown(ctxDesligar); err != nil {
+		log.Printf("desligamento forçado: %v", err)
+	}
+	log.Println("servidor desligado")
 
 }
 
