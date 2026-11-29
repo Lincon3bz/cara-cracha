@@ -95,6 +95,7 @@ func rotas() http.Handler { //lista as possíveis rotas que o mux entrega
 	mux.HandleFunc("GET /health", handleHealth)
 	mux.HandleFunc("GET /eventos", listarEventos)
 	mux.HandleFunc("POST /eventos", criarEvento)
+	mux.HandleFunc("GET /jogar", jogar)
 	return mux
 }
 
