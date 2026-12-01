@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>cara-crachá · jogar</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; }
+        .cartas { display: flex; flex-wrap: wrap; gap: 1rem; }
+        .carta { flex: 1; min-width: 15rem; aspect-ratio: 1; border: 3px solid #333; border-radius: 50%;
+             display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: .5rem; padding: 2rem; }
+        .rosto { background: #eee; border-radius: 1rem; padding: .5rem .75rem; }
+    </style>
+</head>
+<body>
+  <h1>Quem está nas duas cartas?</h1>
+  <div class="cartas">
+    {{/* dentro do range, o ponto (.) é cada Pessoa da carta */}}
+    <div class="carta">
+      {{range .CartaA}}<span class="rosto">{{.Nome}}</span>{{end}}
+    </div>
+    <div class="carta">
+      {{range .CartaB}}<span class="rosto">{{.Nome}}</span>{{end}}
+    </div>
+  </div>
+  <p><a href="/jogar">Próxima rodada</a></p>
+</body>
+</html>
