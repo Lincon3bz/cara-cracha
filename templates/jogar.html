@@ -9,20 +9,22 @@
         .cartas { display: flex; flex-wrap: wrap; gap: 1rem; }
         .carta { flex: 1; min-width: 15rem; aspect-ratio: 1; border: 3px solid #333; border-radius: 50%;
              display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: .5rem; padding: 2rem; }
-        .rosto { background: #eee; border-radius: 1rem; padding: .5rem .75rem; }
+        .rosto { background: #eee; border-radius: 1rem; padding: .5rem .75rem; border: none; font: inherit; cursor: pointer; }
     </style>
 </head>
 <body>
   <h1>Quem está nas duas cartas?</h1>
+  <form method="post" action="/jogar/responder">
+    <input type="hidden" name="rodada" value="{{.Codigo}}">
   <div class="cartas">
     {{/* dentro do range, o ponto (.) é cada Pessoa da carta */}}
     <div class="carta">
-      {{range .CartaA}}<span class="rosto">{{.Nome}}</span>{{end}}
+      {{range .Rodada.CartaA}}<button class="rosto" name="pessoa" value="{{.ID}}">{{.Nome}}</button>{{end}}
     </div>
     <div class="carta">
-      {{range .CartaB}}<span class="rosto">{{.Nome}}</span>{{end}}
+      {{range .Rodada.CartaB}}<button class="rosto" name="pessoa" value="{{.ID}}">{{.Nome}}</button>{{end}}
     </div>
   </div>
-  <p><a href="/jogar">Próxima rodada</a></p>
+  <p><a href="/jogar">Pular esta rodada</a></p>
 </body>
 </html>
