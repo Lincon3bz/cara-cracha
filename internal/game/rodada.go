@@ -40,3 +40,7 @@ func NovaRodada(pessoas []Pessoa, porCarta int) (Rodada, error) {
 
 	return Rodada{CartaA: cartaA, CartaB: cartaB, Comum: comum}, nil
 }
+
+func (r Rodada) Acertou(id int) bool {
+	return id == r.Comum.ID
+}

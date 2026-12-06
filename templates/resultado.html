@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>cara-crachá · resultado</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; }
+  </style>
+</head>
+<body>
+  {{/* if escolhe o bloco pelo valor de Acertou (true ou false) */}}
+  {{if .Acertou}}
+    <h1>Acertou!</h1>
+  {{else}}
+    <h1>Errou.</h1>
+  {{end}}
+  <p>Quem estava nas duas cartas era <strong>{{.Comum.Nome}}</strong>.</p>
+  <p><a href="/jogar">Próxima rodada</a></p>
+</body>
+</html>
